@@ -5,20 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Secret ERP</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#17131f">
+<meta name="theme-color" content="#0b7a8f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* لوحة جانبية داكنة بلون الباذنجان، سطح حجري هادئ، ولمسة نحاسية للأفعال الأساسية فقط */
+/* شريط علوي أزرق مخضر، قائمة داكنة، وبطاقات بيضاء */
 :root{--bg:#f1f1f4;--surface:#fff;--raise:#fafafc;--ink:#18151f;--muted:#6a6675;--line:#e3e2e9;--side:#17131f;--side-ink:#b9b2c7;--side-on:#fff;
 --gold:#9a7227;--gold-2:#b98d3a;--gold-ink:#fff;--gold-soft:#f5eedd;
 --ok:#1c7a4d;--okbg:#e3f3ea;--warn:#9a6207;--warnbg:#fbefd5;--bad:#b23a30;--badbg:#fbe5e2;--info:#2f5fa8;--infobg:#e4ecf9;
 --sh:0 1px 2px rgba(24,21,31,.05),0 8px 24px -12px rgba(24,21,31,.18);--sh2:0 24px 60px -20px rgba(24,21,31,.45);
 --display:"El Messiri","IBM Plex Sans Arabic",Tahoma,sans-serif;--body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--r:14px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#100e15;--surface:#19161f;--raise:#1f1b27;--ink:#ece9f2;--muted:#9a95a8;--line:#2c2836;--side:#0b0a0f;--side-ink:#9a94a8;
---gold:#d6b168;--gold-2:#e4c482;--gold-ink:#1a1408;--gold-soft:#2a2213;--ok:#63cd95;--okbg:#14301f;--warn:#e5ae52;--warnbg:#33270f;--bad:#f0877b;--badbg:#3a1b18;--info:#8fb2ee;--infobg:#17243b;
---sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);--sh2:0 24px 60px -20px rgba(0,0,0,.8)}}
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.65 var(--body);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
@@ -98,13 +95,14 @@ textarea{resize:vertical}input[type=checkbox]{width:auto}
 table.mx{width:100%;border-collapse:collapse;min-width:520px}.mx th{font-size:13px;color:var(--muted);font-weight:500;text-align:start;padding:10px 12px;background:var(--raise)}
 .mx td{padding:8px 12px;border-top:1px solid var(--line)}.mx td small{display:block;color:var(--muted)}.mx td:first-child{min-width:150px}.mx input{min-width:84px}.mx tr.off td:first-child{opacity:.45}
 
-/* اللوحة الجانبية */
-#sheetBg{position:fixed;inset:0;background:rgba(12,10,18,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
-#sheet{position:fixed;inset-block:0;inset-inline-end:0;width:min(560px,100%);background:var(--bg);transform:translateX(-104%);transition:transform .26s cubic-bezier(.2,.8,.2,1);z-index:41;overflow-y:auto;display:flex;flex-direction:column}
-body.sheet #sheetBg{opacity:1;pointer-events:auto}body.sheet #sheet{transform:none;box-shadow:var(--sh2)}
-#sheet>header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:16px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
-#sheet>header h2{flex:1;font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.xb{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
-#shB{padding:16px 20px 40px}#shB h3{font-size:15.5px;margin:22px 0 8px}
+/* صفحة السجل: العميل أو العرض أو الأمر */
+#sheet{display:none;padding:14px 26px 60px}body.sheet #sheet{display:block}body.sheet #view{display:none}
+#sheet>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}#sheet>header h2{font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.xb{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px;overflow:hidden;box-shadow:var(--sh)}.box>header{padding:10px 16px;border-bottom:1px solid var(--line);background:var(--raise)}.box h3{font-size:16px}.bx{padding:14px 16px}
+.bx>.ox{border:0;border-radius:0;box-shadow:none;margin:-14px -16px}.bx>.ox+.tot{margin-top:28px}
+.kv{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 24px}.kv div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500;text-align:left;overflow-wrap:anywhere}.kv a{color:var(--gold)}
 .cinfo{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.cinfo a{color:var(--gold);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:5px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.stats div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .stats b{display:block;font:700 19px var(--display)}.stats span{font-size:12.5px;color:var(--muted)}
@@ -157,6 +155,46 @@ dialog[open]{animation:up .2s ease}dialog::backdrop{background:rgba(12,10,18,.55
  #print header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}#print h1{font-size:26px}#print header div{text-align:left}#print header span{display:block}
  #print table{width:100%;border-collapse:collapse;margin:10px 0}#print th,#print td{border:1px solid #999;padding:5px 7px;text-align:right;vertical-align:top}#print th{background:#eee}
  #print .tot .g{color:#000}#print ol{padding-inline-start:18px;margin:4px 0}#print h3{font-size:14px;margin:14px 0 4px}}
+
+/* الجداول والقوائم */
+#nav a[hidden]{display:none}
+:root{--r:8px;--th:#2b2438;--th-ink:#fff}
+.btn,input,select,textarea,.chip,.kpi,.picked,.ed,.it,.pay,.stats div,dialog,#nav a{border-radius:7px}
+.btn.gold{background:var(--gold);box-shadow:none}
+table.dt{width:100%;border-collapse:collapse}.dt th{background:var(--th);color:var(--th-ink);font-weight:500;font-size:13.5px;text-align:start;padding:10px 13px;white-space:nowrap}
+.dt td{padding:9px 13px;border-top:1px solid var(--line);vertical-align:middle}.dt td.num{direction:rtl;white-space:nowrap}.dt td small{display:block;color:var(--muted);font-size:12px}
+.dt tbody tr[data-act]{cursor:pointer}.dt tbody tr[data-act]:hover{background:var(--gold-soft)}.dt tbody tr:nth-child(even):not(.mr){background:var(--raise)}.dt tbody tr[data-act]:nth-child(even):hover{background:var(--gold-soft)}
+.dt.it tbody tr{background:none!important}.dt .mr td{border-top:0;padding-top:0;font-size:13.5px}.dt .mr .pill{margin-inline-end:4px}.dt .nt{display:block;margin:6px 0 2px}
+.clip{display:block;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tools select{width:auto;min-width:140px}.cnt{margin-inline-start:auto;font-size:13.5px}.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.head p{order:3}
+.kpi{display:flex;align-items:center;gap:14px;color:#fff;border:0}.kpi span,.kpi b{color:#fff}.kpi:hover{transform:none;filter:brightness(1.08)}.kpi>div{min-width:0}.ki{width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}.ki .ic{width:22px;height:22px}
+.k1{background:#3d3357}.k2{background:#8a6420}.k3{background:#2f5487}.k4{background:#1d6a46}
+#nav h6{margin:14px 11px 4px;font:500 12px var(--body);color:#8d86a0}
+.mb{width:38px;height:38px;border-radius:7px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
+.bar{background:var(--surface);backdrop-filter:none;border-bottom:1px solid var(--line)}.gs input{border-radius:7px;box-shadow:none}.gs{max-width:420px}
+dialog.wide{width:min(1080px,calc(100% - 20px))}.eg{grid-template-columns:repeat(6,1fr)}.eg .x2{grid-column:span 2}#oItems .eg{grid-template-columns:repeat(4,1fr)}
+@media (min-width:861px){body.mini #app{grid-template-columns:66px 1fr}body.mini #brandName,body.mini #nav a span,body.mini #nav h6,body.mini .me div,body.mini .me .av{display:none}body.mini .side{padding-inline:10px}body.mini #nav a{justify-content:center}body.mini .brand{padding-inline:6px}}
+@media (max-width:1100px){.two{grid-template-columns:1fr}.eg{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:860px){.mb,#nav h6,#nav .nm{display:none}#nav a span{font-size:10.5px}#sheet{padding:10px 14px 40px}.eg,#oItems .eg{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}
+ .kpi{padding:12px;gap:10px}.kpi b{font-size:22px}.ki{width:36px;height:36px}.tools>input{max-width:none;flex-basis:100%}.tools select{flex:1;min-width:0}.kv{grid-template-columns:1fr}
+ .dt thead{display:none}.dt,.dt tbody{display:block}.dt tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;padding:11px 14px;border-top:1px solid var(--line)}.dt tbody tr:first-child{border-top:0}.dt td{display:flex;justify-content:space-between;gap:8px;border:0;padding:2px 0;min-width:0;font-size:14px}
+ .dt td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;flex:none}.dt td.tt{grid-column:1/-1;order:-1;font-size:15.5px}.dt td.tt::before{display:none}.dt tr.mr{display:block;border-top:0;padding-top:0}.dt .mr td{display:block}.dt .mr td::before{display:none}.clip{max-width:170px}}
+
+/* ألوان الإصدار 5 */
+:root{color-scheme:light;--bg:#e9ecef;--raise:#f5f7f8;--ink:#20262b;--muted:#5d6870;--line:#dde2e6;--side:#20262b;--side-ink:#c3cad0;--gold:#0b7a8f;--gold-2:#1595ab;--gold-ink:#fff;--gold-soft:#e2f2f5;--th:#0b7a8f;--info:#1f5fa8;--infobg:#e3edf9;
+--sh:0 1px 3px rgba(20,30,40,.12);--sh2:0 20px 50px -18px rgba(20,30,40,.5);--r:5px;--display:"Tajawal",Tahoma,sans-serif;--body:"Tajawal",Tahoma,"Segoe UI",sans-serif}
+body{font-size:16px}b,.lnk,.row b,.kv dd{font-weight:700}h1,h2,h3{font-weight:700}.pill{padding-top:2px}
+.mark{background:var(--gold);color:#fff;border-radius:7px}
+.side{padding-top:0}.brand{height:62px;padding-block:0;margin:0 -14px 12px;padding-inline:20px;border-bottom:1px solid rgba(255,255,255,.1)}
+#nav a.on{background:var(--gold);color:#fff}#nav h6{color:#8b959d}
+.bar{background:var(--gold);border-bottom:0;height:62px}.mb,#bell{background:none;border-color:rgba(255,255,255,.4);color:#fff}.mb:hover,#bell:hover{background:rgba(255,255,255,.15)}.gs input{border-color:transparent}
+.box>header{background:#66717a;border:0;padding:8px 16px}.box h3{color:#fff;font-weight:500}
+.kpi{background:var(--surface);color:var(--ink);border:1px solid var(--line)}.kpi b{color:var(--ink)}.kpi span{color:var(--muted)}.kpi .ki{color:#fff}.k1 .ki{background:#0b7a8f}.k2 .ki{background:#c77d11}.k3 .ki{background:#2f66b0}.k4 .ki{background:#1d7f50}
+.steps .n{background:var(--gold);color:#fff}.toast{color:#fff}
+#auth,#pending{background:linear-gradient(160deg,#0b7a8f,#20262b)}
+@media (min-width:861px){body.mini .brand{margin-inline:-10px;padding-inline:16px}}
+@media (max-width:860px){.side{padding-top:6px}}
 </style>
 <script src="supabase.js"></script>
 </head>
@@ -184,10 +222,13 @@ dialog[open]{animation:up .2s ease}dialog::backdrop{background:rgba(12,10,18,.55
     <div class="brand"><span class="mark">S</span><span id="brandName">Secret</span></div>
     <nav id="nav">
       <a href="#home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></a>
+      <h6>المبيعات</h6>
       <a href="#customers"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>العملاء</span></a>
-      <a href="#pipeline"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z"/></svg><span>المسار</span></a>
-      <a href="#quotes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg><span>العروض</span></a>
-      <a href="#orders"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>الأوامر</span></a>
+      <a href="#quotes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg><span>عروض الأسعار</span></a>
+      <a href="#orders"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>أوامر التشغيل</span></a>
+      <h6>إدارة المهام</h6>
+      <a href="#tasks"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg><span>المهام</span></a>
+      <a class="nm" href="#pipeline"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z"/></svg><span>مسار العملاء</span></a>
       <a href="#settings" id="navSet" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.3-1.3L14 3h-4l-.3 2.4a7 7 0 0 0-2.3 1.3l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.6l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.3 1.3L10 21h4l.3-2.4a7 7 0 0 0 2.3-1.3l2.3.9 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/></svg><span>الإعدادات</span></a>
     </nav>
     <div class="me"><span class="av" id="whoAv"></span><div><b id="whoName"></b><small id="whoRole"></small></div>
@@ -195,15 +236,14 @@ dialog[open]{animation:up .2s ease}dialog::backdrop{background:rgba(12,10,18,.55
   </aside>
   <div class="main">
     <header class="bar">
+      <button class="mb" data-act="menu" aria-label="القائمة"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="gs"><input id="gs" type="search" inputmode="search" placeholder="ابحث برقم الجوال أو الاسم" autocomplete="off" aria-label="بحث عن عميل"><div class="pop" id="gsRes"></div></div>
       <div class="bellw"><button id="bell" data-act="bell" aria-label="الإشعارات"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-3 7-3 7h18s-3-1-3-7M10 20a2 2 0 0 0 4 0"/></svg><i id="bellN" hidden></i></button><div class="pop" id="bellPop"></div></div>
     </header>
     <main id="view"></main>
+    <section id="sheet" aria-label="التفاصيل"><header><button class="btn sm" data-act="shClose">رجوع</button><span class="muted" id="shB0"></span><h2 id="shT"></h2></header><div id="shB"></div></section>
   </div>
 </div>
-
-<div id="sheetBg"></div>
-<aside id="sheet" aria-label="التفاصيل"><header><h2 id="shT"></h2><button class="xb" data-act="shClose" aria-label="إغلاق">✕</button></header><div id="shB"></div></aside>
 
 <dialog id="dCust"><form id="fCust">
   <div class="dh"><h2 id="custT">عميل جديد</h2><button type="button" class="xb" data-close aria-label="إغلاق">✕</button></div>
@@ -230,7 +270,7 @@ dialog[open]{animation:up .2s ease}dialog::backdrop{background:rgba(12,10,18,.55
   <div class="dh"><h2 id="quoteT">عرض سعر جديد</h2><button type="button" class="xb" data-close aria-label="إغلاق">✕</button></div>
   <div class="db">
     <div class="sec"><h3>العميل</h3></div><div id="qCustBox"></div>
-    <div class="sec"><h3>الستائر</h3><button type="button" class="btn sm" data-act="addItem">إضافة ستارة</button></div>
+    <div class="sec"><h3>الأصناف</h3><button type="button" class="btn sm" data-act="addItem">إضافة صنف</button></div>
     <div id="qItems"></div>
     <div class="fg"><label>خصم إضافي %<input id="qDisc" type="number" min="0" max="100" step="0.5" value="0"></label><label>ملاحظة للعميل<input id="qNotes" autocomplete="off"></label></div>
     <div id="qWarn"></div><div id="qTot"></div>
