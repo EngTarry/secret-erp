@@ -1,4 +1,4 @@
-/* Secret ERP — الإصدار 8. البيانات والصلاحيات في Supabase، والحماية مفروضة على الجداول نفسها. */
+/* Secret ERP — الإصدار 10. البيانات والصلاحيات في Supabase، والحماية مفروضة على الجداول نفسها. */
 const SB_URL='https://ojkoziceccsbnidteecf.supabase.co';
 const SB_KEY='sb_publishable_kYkSVXnb5eVhkMtQ4fVTcA_7VMi_NOp'; /* مفتاح عام مصمم ليظهر في المتصفح */
 const sb=supabase.createClient(SB_URL,SB_KEY);
@@ -80,6 +80,10 @@ const maxH=f=>f&&+f.roll>0?r2(+f.roll/100-0.15):0;
 function fitTxt(it,c){const h=+it.h;if(!it.fx||it.fx.rule!==2||!c.tall||!(h>0))return'';
   return [[it.f1,c.t1],[it.f2,c.t2]].filter(x=>x[0]&&x[1]).map(([code])=>{const f=fab(code);if(!f)return'';const L=FABRICS.filter(x=>x.active&&x.code!==code&&x.kind===f.kind&&x.tier===f.tier&&maxH(x)>=h-1e-9).map(x=>x.code);
     return esc(code)+' حده '+maxH(f)+' م. '+(L.length?'بدون زيادة ارتفاع من نفس الفئة: '+L.slice(0,8).map(esc).join('، ')+(L.length>8?' و'+(L.length-8)+' غيرها':''):'ما فيه قماش من نفس الفئة يكفي الارتفاع.')}).filter(Boolean).map(t=>`<span class="muted" style="flex-basis:100%">${t}</span>`).join('')}
+/* فتح كل طبقة: 1 = اتجاه واحد، 2 = اتجاهين. الطبقة الثانية بلا قيمة = نفس الأولى */
+const dirOf=(it,k)=>+(k?it.panels2||it.panels:it.panels)===1?1:2;
+const dirN=n=>n===1?'اتجاه واحد':'اتجاهين';
+const dirTxt=it=>!it.f2||dirOf(it,0)===dirOf(it,1)?dirN(dirOf(it,0)):'الأولى '+dirN(dirOf(it,0))+'، الثانية '+dirN(dirOf(it,1));
 const styleTxt=it=>(it.style||'')+(it.f2&&it.style2&&it.style2!==it.style?' + '+it.style2:'');
 function totals(items,disc){const C=items.map(calc),v=1+(+CFG.vat_rate||0);
   /* بنود الفئات: الإجمالي من السعر الشامل مباشرة عشان ما تنقص هللة، والضريبة هي الفرق */
@@ -101,8 +105,8 @@ const ok=r=>{if(r.error)throw new Error(r.error.message);return r.data};
 const T=t=>sb.from(t);
 function legacyItem(i){const w=+i.width,h=+i.height,q=+i.qty,p=+i.price;const t=i.unit==='م²'?q*Math.max(w*h/1e4,1)*p:i.unit==='متر طولي'?q*w/100*p:q*p;
   return{room:i.room,style:'',f1:i.product||'بند',f2:'',base1:r2(t),base2:0,roll1:0,roll2:0,tall:0,bundle:0,w:1,h:'',qty:1,note:'',legacy:true}}
-const mapItem=i=>(i.fabric1==null&&i.fabric2==null&&i.product)?legacyItem(i):{id:i.id,room:i.room,style:i.style,f1:i.fabric1||'',f2:i.fabric2||'',base1:+i.base1,base2:+i.base2,roll1:+i.roll1,roll2:+i.roll2,tall:+i.tall_pct,bundle:+i.bundle_pct,w:+i.width||'',h:+i.height||'',qty:+i.qty,note:i.note||'',color1:i.color1||'',color2:i.color2||'',panels:+i.panels||2,style2:i.style2||'',fx:i.fx||null,estW:+i.est_width||0,estH:+i.est_height||0,mount:i.mount||'',direction:i.direction||''};
-const itemRow=(it,i)=>({position:i,room:it.room||'',style:it.style||'',style2:it.f2?(it.style2||''):'',fabric1:it.f1||null,fabric2:it.f2||null,base1:+it.base1||0,base2:+it.base2||0,roll1:+it.roll1||0,roll2:+it.roll2||0,tall_pct:+it.tall||0,bundle_pct:+it.bundle||0,width:+it.w||0,height:+it.h||0,qty:+it.qty||1,note:it.note||'',color1:(it.color1||'').trim(),color2:it.f2?(it.color2||'').trim():'',panels:+it.panels===1?1:2,fx:it.fx||null});
+const mapItem=i=>(i.fabric1==null&&i.fabric2==null&&i.product)?legacyItem(i):{id:i.id,room:i.room,style:i.style,f1:i.fabric1||'',f2:i.fabric2||'',base1:+i.base1,base2:+i.base2,roll1:+i.roll1,roll2:+i.roll2,tall:+i.tall_pct,bundle:+i.bundle_pct,w:+i.width||'',h:+i.height||'',qty:+i.qty,note:i.note||'',color1:i.color1||'',color2:i.color2||'',panels:+i.panels||2,panels2:+i.panels2||+i.panels||2,style2:i.style2||'',fx:i.fx||null,estW:+i.est_width||0,estH:+i.est_height||0,mount:i.mount||'',direction:i.direction||''};
+const itemRow=(it,i)=>({position:i,room:it.room||'',style:it.style||'',style2:it.f2?(it.style2||''):'',fabric1:it.f1||null,fabric2:it.f2||null,base1:+it.base1||0,base2:+it.base2||0,roll1:+it.roll1||0,roll2:+it.roll2||0,tall_pct:+it.tall||0,bundle_pct:+it.bundle||0,width:+it.w||0,height:+it.h||0,qty:+it.qty||1,note:it.note||'',color1:(it.color1||'').trim(),color2:it.f2?(it.color2||'').trim():'',panels:dirOf(it,0),panels2:it.f2?dirOf(it,1):null,fx:it.fx||null});
 const byPos=(a,b)=>a.position-b.position;
 async function loadAll(){
   const [pr,cu,fo,qu,or,st,fb,cf,fc,pu,ps,sk]=await Promise.all([
@@ -143,12 +147,21 @@ const active=c=>c.status!=='ملغي'&&c.status!=='متعاقد';
 function findCust(q,lim){q=q.trim();if(!q)return[];const dg=/^\d+$/.test(q);
   return myCust().filter(c=>dg?(c.phone.startsWith(q)||c.phone.startsWith('0'+q)):(c.name.includes(q)||c.district.includes(q))).slice(0,lim||8)}
 /* ما يحتاج إجراء من المستخدم الحالي */
+/* عروض تنتظر المدير في المشتريات: جديدة من المندوب أو زادت كميتها. تختفي لما يحدد التوفر */
+const pNeed=()=>isMgr()?pList().filter(q=>!qExpired(q)&&[KST[0],KST[3]].includes(pState(q))).sort((a,b)=>b.no-a.no):[];
+const pMsg=q=>pState(q)===KST[3]?'كمية القماش زادت بعد المقاسات':'عرض سعر جديد من '+uname(q.by);
+let pSeen=new Set();
+/* بطاقة حمراء تبقى لين يفتحها أو يقفلها، مرة لكل عرض في الجلسة */
+function pAlert(L){const b=$('pAlert'),on=sheet&&sheet.t==='p'?sheet.id:'';if(on)pSeen.add(on);if(location.hash==='#purchases')L.forEach(q=>pSeen.add(q.id));const N=L.filter(q=>!pSeen.has(q.id));
+  b.hidden=!N.length;b.innerHTML=N.length?`<div><b>${ic('cart')}${N.length===1?esc(pMsg(N[0])):N.length===2?'عرضين ينتظرون تأكيدك':N.length+' عروض تنتظر تأكيدك'}</b><button type="button" class="xb" data-act="pAlX" aria-label="إغلاق">✕</button></div><p>${N.length===1?'عرض '+N[0].no+' · '+esc(cust(N[0].cid).name)+'. ':''}افتح التقرير الداخلي وتأكد من الكميات والألوان.</p><button type="button" class="btn" ${N.length===1?`data-act="open" data-t="p" data-id="${N[0].id}"`:'data-act="pAlGo"'}>${N.length===1?'افتح العرض':'افتح المشتريات'}</button>`:''}
+function pTop(){const L=pNeed();return L.length?`<section class="redb" role="alert"><header>${ic('cart')}<div><b>${nP(L.length,'عرض واحد ينتظر','عرضين ينتظرون','عروض تنتظر','عرض ينتظر')} تأكيدك</b><span>افتح التقرير الداخلي لكل عرض، وتأكد من الكميات والألوان مع المورد قبل ما يعتمد العميل.</span></div></header>
+  ${L.slice(0,6).map(q=>`<div class="rr"><b class="num">${q.no}</b><span><b>${esc(cust(q.cid).name)}</b><small>${esc(pMsg(q))} · ${fmtF(q.date)}</small></span><button class="btn sm" data-act="pInt" data-id="${q.id}">${ic('print')}التقرير الداخلي</button><button class="btn sm rd" data-act="open" data-t="p" data-id="${q.id}">افتح وتأكد</button></div>`).join('')}${L.length>6?`<p>و${L.length-6} غيرها في الجدول تحت.</p>`:''}</section>`:''}
 function actions(){const a=[],me=ME.id;
   for(const o of myOrders()){
     if(isMgr()&&o.status==='بانتظار الموافقة')a.push({tone:'warn',icon:'box',title:'أمر تشغيل '+o.no+' بانتظار موافقتك',sub:cust(o.cid).name+' · '+uname(o.by),t:'o',id:o.id});
     if(o.by===me&&o.status==='مسودة')a.push({tone:o.ret?'bad':'info',icon:o.ret?'back':'box',title:o.ret?'أمر تشغيل '+o.no+' رجع لك من المدير':'أمر تشغيل '+o.no+' ينتظر المقاسات الفعلية',sub:cust(o.cid).name+(o.ret?' · '+o.ret:''),t:'o',id:o.id})}
   for(const q of myQuotes()){
-    if(isMgr()&&pList().includes(q)&&!qExpired(q)){const ks=pState(q);if(ks===KST[0]||ks===KST[3])a.push({tone:ks===KST[3]?'bad':'warn',icon:'cart',title:ks===KST[3]?'عرض '+q.no+': كمية القماش زادت بعد المقاسات':'عرض '+q.no+': تأكد من توفر القماش واللون',sub:cust(q.cid).name+' · '+uname(q.by),t:'p',id:q.id})}
+    if(isMgr()&&pList().includes(q)&&!qExpired(q)){const ks=pState(q);if(ks===KST[0]||ks===KST[3])a.push({tone:'bad',icon:'cart',title:'عرض '+q.no+': '+pMsg(q),sub:cust(q.cid).name+' · افتح التقرير الداخلي وتأكد من الكميات والألوان',t:'p',id:q.id})}
     if(!isMgr()&&STK[q.id]&&STK[q.id].status==='no'&&q.status!=='معتمد'&&!['ملغي','مرفوض'].includes(q.status))a.push({tone:'bad',icon:'cart',title:'عرض '+q.no+': القماش أو اللون غير متوفر',sub:cust(q.cid).name+(STK[q.id].note?' · '+STK[q.id].note:''),t:'q',id:q.id});
     if(isMgr()&&q.status==='مسودة'&&needsOk(q))a.push({tone:'warn',icon:'doc',title:'خصم '+q.disc+'% بانتظار موافقتك',sub:'عرض '+q.no+' · '+cust(q.cid).name,t:'q',id:q.id});
     if(!isMgr()&&q.status==='معتمد'&&!S.orders.some(o=>o.qid===q.id&&o.status!=='ملغي'))a.push({tone:'ok',icon:'check',title:'عرض '+q.no+' معتمد: أنشئ أمر التشغيل',sub:cust(q.cid).name,t:'q',id:q.id});
@@ -273,7 +286,7 @@ function vSettings(){
    الكميات من أمر التشغيل إذا انرفعت المقاسات الفعلية، وإلا من عرض السعر. وتنحسب دائماً بقاعدة القماش الحالية. */
 let PUR={},STK={},PCFG={sew:20,add:0,track:{}},pd=null;
 const KST=['بانتظار التأكد','متوفر','غير متوفر','الكمية زادت'];
-const KCLS={'بانتظار التأكد':'warn','متوفر':'ok','غير متوفر':'bad','الكمية زادت':'bad'};
+const KCLS={'بانتظار التأكد':'bad','متوفر':'ok','غير متوفر':'bad','الكمية زادت':'bad'};
 const liveO=q=>S.orders.find(o=>o.qid===q.id&&!['ملغي','مسودة'].includes(o.status));
 const pSrc=q=>{const o=liveO(q);return{o,items:(o||q).items}};
 const trackCm=F=>F>=3?4:3; /* المسار مع الرنر: ويفي 4 سم، أمريكي 3 سم */
@@ -283,7 +296,7 @@ const fajat=n=>nP(n,'فجة وحدة','فجتين','فجات','فجة'),qitaa=n=
 /* طبقات الستارة: كل طبقة وش يُقص لها */
 function cuts(it){if(it.legacy)return[];const x=it.fx&&it.fx.rule===2?it.fx:fxNow(it),q=+it.qty||1;
   return[[it.f1,it.color1,it.style,x.F,it.roll1],[it.f2,it.color2,it.style2||it.style,x.F2||x.F,it.roll2]].filter(a=>a[0]).map(([code,color,style,F,roll],k)=>{
-    const f=fab(code),R=+roll||(f?f.roll:0),g=fabQty(Object.assign({},it,{fx:x}),R,F),np=+it.panels===1?1:2;
+    const f=fab(code),R=+roll||(f?f.roll:0),np=dirOf(it,k),g=fabQty(Object.assign({},it,{fx:x,panels:np}),R,F);
     const n=(g.N||np)*q,len=g.N?r2(g.D+(+PCFG.add||0)/100):Math.ceil(g.L/np*100-1e-6)/100;
     return{k,code,color:(color||'').trim(),style,F,R,N:g.N,per:g.N||np,n,len,Q:r2(n*len),w:+it.w||0,h:+it.h||0,q}})}
 const cutTxt=c=>c.N?fajat(c.N):'بدون فجات';
@@ -325,7 +338,7 @@ function pCost(q){const L=pLines(q),{items,o}=pSrc(q);let fabC=0,miss=[],sew=0,t
 const pList=()=>S.quotes.filter(q=>!['ملغي','مرفوض'].includes(q.status)&&!(liveO(q)&&liveO(q).status==='تم التركيب')&&pLines(q).length);
 function vPurchases(){const l=LS.purchases,q0=l.q.trim();
   const qs=pList().filter(q=>(!l.st||pState(q)===l.st)&&(!l.rep||q.by===l.rep)&&(String(q.no)===q0||mCust(cust(q.cid),q0))).sort((a,b)=>b.no-a.no);
-  return listPage('purchases','المشتريات','',KST,qs,['عرض السعر','اسم العميل','المندوب','الأقمشة','إجمالي القماش م','التكلفة شامل الضريبة','حالة العرض','توفر القماش'],
+  return pTop()+listPage('purchases','المشتريات','',KST,qs,['عرض السعر','اسم العميل','المندوب','الأقمشة','إجمالي القماش م','التكلفة شامل الضريبة','حالة العرض','توفر القماش'],
    q=>{const L=pLines(q),c=pCost(q),s=pState(q);return tr('p',q.id,[td('العرض',lk(q.no,'p',q.id),'num'),td('العميل',`<b>${esc(cust(q.cid).name)}</b>`,'tt'),td('المندوب',esc(uname(q.by))),td('الأقمشة',L.length,'num'),td('القماش',num(L.reduce((a,x)=>a+x.Q,0)),'num'),td('التكلفة',c.miss.length?'<span class="muted">ناقص سعر شراء</span>':money(c.cost),'num'),td('العرض',liveO(q)?pill('أمر تشغيل '+liveO(q).no,'info'):qPill(q)),td('التوفر',pill(s,KCLS[s]))])},
    'لا توجد طلبات بهذه الشروط.','كل عرض سعر يوصل هنا تلقائياً. تأكد من القماش واللون والكمية مع المورد قبل ما يعتمد العميل.')
   +`<h2>ثوابت التكلفة</h2><form id="fPcfg" class="panel"><div class="fg"><label>الخياطة: سعر متر العرض لكل طبقة<input id="pcSew" type="number" min="0" step="0.5" value="${+PCFG.sew}"></label>
@@ -342,6 +355,7 @@ function drawPurch(b){const q=quote(sheet.id),c=cust(q.cid),{o}=pSrc(q),L=pLines
   $('shB0').textContent='المشتريات';$('shT').innerHTML=`عرض سعر <span class="num">${q.no}</span> ${pill(s,KCLS[s])}`;
   const sup=[...new Set(Object.values(PUR).flatMap(x=>Object.values(x).map(y=>y.sup)).filter(Boolean))];
   b.innerHTML=`<div class="acts"><span id="pRep" class="acts" style="margin:0">${pRepHtml(q)}</span>${o&&OFLOW.indexOf(o.status)>=2?`<button class="btn" data-act="pTail" data-id="${o.id}">${ic('print')}تقرير الخياط</button>`:''}<button class="btn" data-act="open" data-t="q" data-id="${q.id}">فتح عرض السعر</button></div>
+  ${[KST[0],KST[3]].includes(s)?`<div class="redb one" role="alert"><header>${ic('cart')}<div><b>${s===KST[3]?'الكمية زادت. أكّد من جديد':'هذا العرض ينتظر تأكيدك'}</b><span>1. افتح التقرير الداخلي وراجع الكميات والألوان. 2. اسأل المورد. 3. اختر «متوفر» أو «غير متوفر» لكل قماش واحفظ.</span></div></header></div>`:''}
   ${o?`<div class="note ok">الكميات من المقاسات الفعلية في أمر التشغيل ${o.no}.</div>`:'<div class="note warn">الكميات تقديرية من عرض السعر. لا تشترِ القماش قبل أمر التشغيل والمقاسات الفعلية.</div>'}
   <datalist id="supL">${sup.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <form id="fPur">${L.map((l,i)=>{const v=pVal(q,l),av=pAv(q,l),f=fab(l.code);return box(`${bdg(i)} ${esc(fabLabel(l.code))} <span dir="ltr">${esc(l.code)}</span> · اللون: ${esc(l.color||'غير محدد')}`,`
@@ -399,7 +413,7 @@ function printSupplier(q,s){const {o}=pSrc(q),g=supGroups(q).find(x=>x[0]===s);i
    ${g[1].map(l=>`<section class="sf nb"><header><b dir="ltr">${esc(fabNo(l).replace(/^[A-Z]{2}-(?=\d)/,''))}</b><span>${m2(l.Q)} م</span></header>${R.filter(x=>x.key===l.key).map(x=>`<div class="l1"><div class="lm">ستارة <span dir="ltr">${x.no}</span></div><div class="lc2">${cutLn(x.c)}</div><div class="le">${m2(x.c.Q)} م</div></div>`).join('')}</section>`).join('')}
    <p class="pc">كل فجة أو قطعة تكون متصلة من نفس اللفة.</p>`;window.print()}
 /* رسم الستارة بمقاساتها */
-function curtSvg(it,c,q){const w=+it.w,h=+it.h,k=Math.min(330/w,170/h),W=Math.max(70,w*k),H=Math.max(80,h*k),x0=250-W/2,y0=46,y1=y0+H,np=+it.panels===1?1:2,x1=x0+W;
+function curtSvg(it,c,q){const w=+it.w,h=+it.h,k=Math.min(330/w,170/h),W=Math.max(70,w*k),H=Math.max(80,h*k),x0=250-W/2,y0=46,y1=y0+H,np=dirOf(it,c.k),x1=x0+W;
   const tx=(x,y,t,s,b,a)=>`<text x="${x}" y="${y}" font-size="${s||12}" text-anchor="${a||'middle'}" ${b?'font-weight="700"':''} direction="rtl">${t}</text>`,ln=(a,b,d,e,s)=>`<line x1="${a}" y1="${b}" x2="${d}" y2="${e}" stroke="#000" stroke-width="${s||1}"/>`;
   let g='';const gap=np===2?5:0,lw=(W-gap)/np,cl=y1-9;
   for(let i=0;i<np;i++){const a=x0+i*(lw+gap),n=Math.max(3,Math.round(lw/11)),p=lw/n;g+=`<path d="M${a} ${y0+8}H${a+lw}V${cl}${Array.from({length:n},()=>`q${-p/2} 5 ${-p} 0`).join('')}Z" fill="#e6eef0" stroke="#000"/>`;for(let j=1;j<n;j++)g+=`<line x1="${a+j*p}" y1="${y0+10}" x2="${a+j*p}" y2="${cl}" stroke="#8a979c" stroke-width=".7"/>`}
@@ -416,9 +430,9 @@ function printTailor(o){
   `<div class="tw"><b>المندوب خصم 1 سم فقط من الارتفاع.</b><span>المسار مع الرنر والكلفة لم تُخصم، وخصمها على الخياط.</span></div>${o.note?`<p class="pc"><b>ملاحظة:</b> ${esc(o.note)}</p>`:''}`+
   rooms(o.items).map(r=>{const its=[...new Set(r.list.map(x=>x.it))];
    return its.map((it,n)=>{const X=r.list.filter(x=>x.it===it);
-    return `<section class="tc nb"><h2>${r.n}. ${esc(r.name)}${its.length>1?` (${n+1})`:''}${+it.qty>1?` <b class="hq">العدد ${it.qty}</b>`:''}</h2><div class="td">${curtSvg(it,X[0].c)}</div>
+    return `<section class="tc nb"><h2>${r.n}. ${esc(r.name)}${its.length>1?` (${n+1})`:''}${+it.qty>1?` <b class="hq">العدد ${it.qty}</b>`:''}</h2>${(X.length>1&&dirOf(it,0)!==dirOf(it,1)?X:[X[0]]).map((x,j,a)=>`<div class="td">${a.length>1?`<p class="pc" style="text-align:center"><b>الطبقة ${j?'الثانية':'الأولى'}: ${dirN(dirOf(it,j))}</b></p>`:''}${curtSvg(it,x.c)}</div>`).join('')}
     <div class="hx"><span>من الأرض للسقف<b>${m2(+it.h+0.01)}</b></span><i>−</i><span class="rd">خصم المندوب<b>0.01</b></span><i>=</i><span class="hb">الارتفاع المكتوب<b>${m2(it.h)} م</b></span></div>
-    ${X.map(x=>ln1(x.no,fT(x.c),`${esc(x.c.style)}، الكسرة ${num(x.c.F)} · ${cutLn(x.c)}`,'<small>مقاس القص</small><u></u>','tl')).join('')}
+    ${X.map(x=>ln1(x.no,fT(x.c),`${esc(x.c.style)}، الكسرة ${num(x.c.F)} · ${dirN(dirOf(it,x.c.k))} · ${cutLn(x.c)}`,'<small>مقاس القص</small><u></u>','tl')).join('')}
     ${it.mount||it.note?`<p class="pc">${it.mount?'التركيب: '+esc(it.mount):''}${it.mount&&it.note?' · ':''}${it.note?'<b>ملاحظة:</b> '+esc(it.note):''}</p>`:''}</section>`}).join('')}).join('');window.print()}
 
 const VIEWS={home:vHome,customers:vCustomers,tasks:vTasks,pipeline:vPipeline,quotes:vQuotes,orders:vOrders,purchases:vPurchases,settings:vSettings};
@@ -433,6 +447,7 @@ function render(){
   const ae=document.activeElement,keep=ae&&ae.id==='fq'?ae.selectionStart:null;
   $('view').innerHTML=sheet?'':VIEWS[v]();
   if(keep!==null&&$('fq')){const n=$('fq');n.focus();n.setSelectionRange(keep,keep)}
+  const pn=pNeed();$('purN').textContent=pn.length||'';$('purN').hidden=!pn.length;pAlert(pn);document.title=(pn.length?'('+pn.length+') ':'')+'Secret ERP';
   const n=actions().length;$('bellN').textContent=n||'';$('bellN').hidden=!n;
   if(sheet)drawSheet();
 }
@@ -441,8 +456,8 @@ function render(){
 const box=(t,h,x)=>`<section class="box"><header><h3>${t}</h3>${x||''}</header><div class="bx">${h}</div></section>`;
 const kv=a=>`<dl class="kv">${a.filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 function itemsHtml(items,order){return `<div class="ox"><table class="dt it"><thead><tr><th>#</th><th>الصنف</th><th>الغرفة</th><th>سعر المتر</th><th>العدد</th><th>العرض م</th><th>الارتفاع م</th>${order?'<th>التركيب</th><th>الفتح</th>':''}<th>الإجمالي</th></tr></thead><tbody>${items.map((it,i)=>{const c=calc(it),n=order?10:8;
-  const more=[c.tier!=null?pill(tierName(c.tier),'info'):'',tallPill(it,c),c.both&&c.save>0?pill('عرض الطبقتين: وفّر '+money(c.saveShow),'ok'):'',order&&!it.legacy&&(it.estW!==+it.w||it.estH!==+it.h)?`<span class="muted">التقديري كان ${it.estW} × ${it.estH} م</span>`:'',qtyTxt(it,c)?`<span class="muted">القماش المطلوب: ${esc(qtyTxt(it,c))}${it.fx?' · '+(+it.panels===1?'فتحة وحدة':'فتحتين'):''}</span>`:'',it.note?`<span class="nt">${esc(it.note)}</span>`:''].filter(Boolean).join(' ');
-  return `<tr>${td('#',i+1,'num')}${td('الصنف',it.legacy?`<b>${esc(it.f1)}</b>`:`<b>${esc(fabLabel(it.f1))}${it.f2?' + '+esc(fabLabel(it.f2)):''}</b>${it.style?`<small>${esc(styleTxt(it))}</small>`:''}${it.color1||it.color2?`<small>اللون: ${esc([it.color1,it.f2&&it.color2].filter(Boolean).join(' + '))}</small>`:''}`,'tt')}${td('الغرفة',esc(it.room||'—'))}${td('سعر المتر',it.legacy?'—':c.tier!=null?money(c.perInc)+'<small>شامل الضريبة</small>':money(c.per),'num')}${td('العدد',it.qty,'num')}${td('العرض',it.legacy?'—':it.w,'num')}${td('الارتفاع',it.legacy?'—':it.h||'—','num')}${order?td('التركيب',esc(it.mount||'—'))+td('الفتح',esc(it.direction||'—')):''}${td('الإجمالي',`<b>${money(c.total)}</b>`,'num')}</tr>${more?`<tr class="mr"><td colspan="${n}">${more}</td></tr>`:''}`}).join('')}</tbody></table></div>`}
+  const more=[c.tier!=null?pill(tierName(c.tier),'info'):'',tallPill(it,c),c.both&&c.save>0?pill('عرض الطبقتين: وفّر '+money(c.saveShow),'ok'):'',order&&!it.legacy&&(it.estW!==+it.w||it.estH!==+it.h)?`<span class="muted">التقديري كان ${it.estW} × ${it.estH} م</span>`:'',qtyTxt(it,c)?`<span class="muted">القماش المطلوب: ${esc(qtyTxt(it,c))}${it.fx?' · '+dirTxt(it):''}</span>`:'',it.note?`<span class="nt">${esc(it.note)}</span>`:''].filter(Boolean).join(' ');
+  return `<tr>${td('#',i+1,'num')}${td('الصنف',it.legacy?`<b>${esc(it.f1)}</b>`:`<b>${esc(fabLabel(it.f1))}${it.f2?' + '+esc(fabLabel(it.f2)):''}</b>${it.style?`<small>${esc(styleTxt(it))}</small>`:''}${it.color1||it.color2?`<small>اللون: ${esc([it.color1,it.f2&&it.color2].filter(Boolean).join(' + '))}</small>`:''}`,'tt')}${td('الغرفة',esc(it.room||'—'))}${td('سعر المتر',it.legacy?'—':c.tier!=null?money(c.perInc)+'<small>شامل الضريبة</small>':money(c.per),'num')}${td('العدد',it.qty,'num')}${td('العرض',it.legacy?'—':it.w,'num')}${td('الارتفاع',it.legacy?'—':it.h||'—','num')}${order?td('التركيب',esc(it.mount||'—'))+td('الفتح',esc(it.direction?(it.f2&&dirOf(it,1)!==dirOf(it,0)?dirTxt(it):it.direction):'—')):''}${td('الإجمالي',`<b>${money(c.total)}</b>`,'num')}</tr>${more?`<tr class="mr"><td colspan="${n}">${more}</td></tr>`:''}`}).join('')}</tbody></table></div>`}
 function totHtml(items,disc){const t=totals(items,disc);return `<dl class="tot"><dt>الإجمالي</dt><dd>${money(t.sub)}</dd>${t.disc?`<dt>الخصم ${+disc}%</dt><dd>(${money(t.disc)})</dd>`:''}<dt>ضريبة القيمة المضافة ${r2(CFG.vat_rate*100)}%</dt><dd>${money(t.vat)}</dd><dt class="g">الإجمالي ر.س</dt><dd class="g">${money(t.total)}</dd></dl>`}
 function drawSheet(){
   const b=$('shB');
@@ -457,15 +472,15 @@ function drawSheet(){
      ${c.status==='ملغي'?`<button class="btn" data-act="reopen" data-id="${c.id}">إعادة فتح</button>`:`<button class="btn danger" data-act="cancelCust" data-id="${c.id}">العميل كنسل</button>`}</div>
     ${c.status==='ملغي'?`<div class="note bad">ملغي: ${esc(c.reason)}</div>`:''}
     <div class="stats"><div><b class="num">${qs.length}</b><span>عروض أسعار</span></div><div><b class="num">${os.filter(o=>o.status!=='ملغي').length}</b><span>أوامر تشغيل</span></div><div><b class="num">${num(sold)}</b><span>إجمالي المبيعات</span></div><div><b class="num">${num(sold-paid)}</b><span>المتبقي عليه</span></div></div>
-    <div class="two"><div>${box('بيانات العميل',kv([['اسم العميل',esc(c.name)],['رقم الجوال',`<a class="num" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`],['المدينة',esc(c.city)],['الحي',esc(c.district)],['الموقع',c.map?`<a href="${esc(c.map)}" target="_blank" rel="noopener">فتح الخريطة</a>`:''],['المصدر',esc(c.source)],['المندوب',esc(uname(c.rep))],['أضافه',esc(uname(c.by))],['تاريخ الإضافة',fmtF(iso(new Date(c.at)))]]))}
-     ${box('المتابعات',`<div class="thread">${fl.map(x=>`<div class="msg ${x.by===ME.id?'mine':''}"><header><b>${esc(uname(x.by))}</b>${x.to?`<span>${ic('at')}${esc(uname(x.to))}</span>`:''}<time>${fmtDT(x.at)}</time></header><p>${esc(x.note)}</p>
-     ${x.open&&x.remind?`<footer>${pill('تذكير '+fmtDT(x.remind),due(x)?'bad':'mut')}</footer>`:''}</div>`).join('')||'<p class="muted">لا توجد متابعات بعد.</p>'}</div>
-    ${c.status==='ملغي'?'':`<form id="fFu" class="composer"><textarea id="fuNote" rows="2" placeholder="إيش صار مع العميل؟">${esc(keepNote)}</textarea>
-     <div class="cr"><label>إشارة إلى<select id="fuTo"><option value="">بدون</option>${USERS.filter(u=>u.active&&u.id!==ME.id).map(u=>`<option value="${u.id}" ${u.id===toDef?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
-      <label>تذكير<input id="fuRemind" type="datetime-local" value="${esc(keepR)}"></label></div>
-     <div class="cr"><span class="chips">${[[1,'بكرة'],[3,'بعد 3 أيام'],[7,'بعد أسبوع']].map(([d,l])=>`<button type="button" class="chip" data-act="rq" data-d="${d}">${l}</button>`).join('')}</span><button class="btn gold">حفظ المتابعة</button></div><div class="err" id="fuErr"></div></form>`}`)}</div>
+    <div class="two cu"><div>${box('بيانات العميل',kv([['اسم العميل',esc(c.name)],['رقم الجوال',`<a class="num" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`],['المدينة',esc(c.city)],['الحي',esc(c.district)],['الموقع',c.map?`<a href="${esc(c.map)}" target="_blank" rel="noopener">فتح الخريطة</a>`:''],['المصدر',esc(c.source)],['المندوب',esc(uname(c.rep))],['أضافه',esc(uname(c.by))],['تاريخ الإضافة',fmtF(iso(new Date(c.at)))]]))}</div>
     <div>${box('عروض الأسعار',dt(['الرقم التسلسلي','التاريخ','الإجمالي بعد الضريبة','الحالة'],qs.sort((a,z)=>z.no-a.no).map(q=>tr('q',q.id,[td('الرقم',lk(q.no,'q',q.id),'num'),td('التاريخ',fmtF(q.date),'num'),td('الإجمالي',money(qTot(q)),'num'),td('الحالة',qPill(q))])),'لا توجد عروض أسعار.'))}
-     ${box('أوامر التشغيل',dt(['الرقم التسلسلي','التاريخ','الإجمالي بعد الضريبة','الحالة'],os.sort((a,z)=>z.no-a.no).map(o=>tr('o',o.id,[td('الرقم',lk(o.no,'o',o.id),'num'),td('التاريخ',fmtF(o.date),'num'),td('الإجمالي',money(oTot(o)),'num'),td('الحالة',pill(o.status,OCLS[o.status]))])),'لا توجد أوامر تشغيل.'))}</div></div>`;
+     ${box('أوامر التشغيل',dt(['الرقم التسلسلي','التاريخ','الإجمالي بعد الضريبة','الحالة'],os.sort((a,z)=>z.no-a.no).map(o=>tr('o',o.id,[td('الرقم',lk(o.no,'o',o.id),'num'),td('التاريخ',fmtF(o.date),'num'),td('الإجمالي',money(oTot(o)),'num'),td('الحالة',pill(o.status,OCLS[o.status]))])),'لا توجد أوامر تشغيل.'))}</div></div>
+    ${box('المتابعات'+(fl.length?` <span class="cn">${fl.length}</span>`:''),`${c.status==='ملغي'?'':`<form id="fFu" class="fuf"><label class="fn">متابعة جديدة<textarea id="fuNote" rows="2" placeholder="إيش صار مع العميل؟">${esc(keepNote)}</textarea></label>
+     <label>إشارة إلى<select id="fuTo"><option value="">بدون</option>${USERS.filter(u=>u.active&&u.id!==ME.id).map(u=>`<option value="${u.id}" ${u.id===toDef?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+     <label>تذكير<input id="fuRemind" type="datetime-local" value="${esc(keepR)}"></label>
+     <button class="btn gold">حفظ المتابعة</button>
+     <span class="chips"><span class="muted">تذكير سريع:</span>${[[1,'بكرة'],[3,'بعد 3 أيام'],[7,'بعد أسبوع']].map(([d,l])=>`<button type="button" class="chip" data-act="rq" data-d="${d}">${l}</button>`).join('')}</span><div class="err" id="fuErr"></div></form>`}
+    ${fl.length?`<ol class="log">${fl.slice().reverse().map(x=>`<li><time>${fmtDT(x.at)}</time><div><b>${esc(uname(x.by))}</b>${x.to?`<small>إلى ${esc(uname(x.to))}</small>`:''}</div><p>${esc(x.note)}</p>${x.open&&x.remind?pill('تذكير '+fmtDT(x.remind),due(x)?'bad':'warn'):'<i></i>'}</li>`).join('')}</ol>`:'<p class="muted nofu">لا توجد متابعات بعد.</p>'}`)}`;
   }else if(sheet.t==='q'){const q=quote(sheet.id);if(!q)return closeSheet();const c=cust(q.cid),o=S.orders.find(x=>x.qid===q.id&&x.status!=='ملغي'),nk=needsOk(q),t=totals(q.items,q.disc);
     $('shB0').textContent='عروض الأسعار';$('shT').innerHTML=`عرض سعر <span class="num">${q.no}</span> ${pill(qExpired(q)?'منتهي الصلاحية':q.status,qExpired(q)?'mut':QCLS[q.status])}`;
     let a='';
@@ -520,24 +535,62 @@ function drawQCust(){const c=draft.cid&&cust(draft.cid);$('qCustBox').innerHTML=
   :`<input id="qCustQ" inputmode="search" placeholder="رقم الجوال أو الاسم" autocomplete="off" aria-label="العميل"><div class="pop in" id="qCustRes"></div>`}
 
 /* عرض السعر */
-const newItem=()=>{const it={room:'',style:(STYLES.find(s=>s.active)||{}).name||'',f1:'',f2:'',base1:0,base2:0,roll1:0,roll2:0,tall:0,bundle:0,w:'',h:'',qty:1,note:'',color1:'',color2:'',panels:2};const am=STYLES.find(s=>s.active&&s.full<3&&s.name!==it.style);it.style2=am?am.name:it.style;it.fx=fxNow(it);return it};
-function itemSum(it,i){const c=calc(it);return `${c.per?`${c.tier!=null?pill(tierName(c.tier),'info'):''}<span><span class="num">${money(it.fx&&it.fx.inc1!=null?c.perInc:c.per)}</span> للمتر${it.fx&&it.fx.inc1!=null?' شامل':''} × <span class="num">${+it.w||0}</span> م × <span class="num">${+it.qty||0}</span></span>`:`<span class="muted">${it.f1&&it.fx&&it.fx.inc1===0?'القماش غير مسعّر أو تسعيره خاص. راجع المدير.':'اختر القماش واكتب المقاس'}</span>`}
-  ${tallPill(it,c)}${c.both&&c.save>0?pill('عرض الطبقتين: وفّر '+money(c.saveShow),'ok'):''}<b class="num">${money(c.total)}</b>${qtyTxt(it,c)?`<span class="muted" style="flex-basis:100%">القماش: ${esc(qtyTxt(it,c))}</span>`:''}${fitTxt(it,c)}`}
-function drawItems(){const fo=sel=>`<option value="">—</option>`+FABRICS.filter(f=>f.active||f.code===sel).map(f=>`<option value="${esc(f.code)}" ${f.code===sel?'selected':''}>${esc(f.code)}${f.name?' — '+esc(f.name):''} · ${f.kind==='sheer'?'شيفون':'أساسي'} · ${esc(tierName(f.tier))}${maxH(f)?' · حتى '+maxH(f)+' م':''}</option>`).join('')+(sel&&!fab(sel)?`<option selected>${esc(sel)}</option>`:'');
-  $('qItems').innerHTML=draft.items.map((it,i)=>`<article class="ed"><header><b>ستارة ${i+1}</b><button type="button" class="lnk" data-act="delItem" data-i="${i}">حذف</button></header><div class="eg">
-   <label class="x2">الصنف (الطبقة الأولى)<select id="it${i}f1" data-i="${i}" data-k="f1">${fo(it.f1)}</select></label>
-   <label>اللون<input id="it${i}color1" data-i="${i}" data-k="color1" value="${esc(it.color1)}" placeholder="رقم اللون" autocomplete="off"></label>
-   <label>طريقة التفصيل<select id="it${i}style" data-i="${i}" data-k="style">${STYLES.filter(s=>s.active||s.name===it.style).map(s=>`<option ${s.name===it.style?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
-   <label>العدد<input id="it${i}qty" type="number" min="1" step="1" inputmode="numeric" data-i="${i}" data-k="qty" value="${it.qty}"></label>
+const newItem=()=>{const it={room:'',style:(STYLES.find(s=>s.active)||{}).name||'',f1:'',f2:'',base1:0,base2:0,roll1:0,roll2:0,tall:0,bundle:0,w:'',h:'',qty:1,note:'',color1:'',color2:'',panels:2,panels2:2};const am=STYLES.find(s=>s.active&&s.full<3&&s.name!==it.style);it.style2=am?am.name:it.style;it.offer=null;it.fx=fxNow(it);return it};
+function itemSum(it,i){const c=calc(it);return `${typeof it.offer==='number'&&it.f1&&c.tier!=null&&c.tier<it.offer?`<span class="warnt">السعر الآن على ${esc(tierName(c.tier))}، لين تضيف ${fab(it.f1)&&fab(it.f1).kind==='sheer'?'الطبقة الثانية':'شيفون'} من ${esc(tierName(it.offer))}.</span>`:''}${c.per?`${c.tier!=null?pill(tierName(c.tier),'info'):''}<span><span class="num">${money(it.fx&&it.fx.inc1!=null?c.perInc:c.per)}</span> للمتر${it.fx&&it.fx.inc1!=null?' شامل':''} × <span class="num">${+it.w||0}</span> م × <span class="num">${+it.qty||0}</span></span>`:`<span class="muted">${it.f1&&it.fx&&it.fx.inc1===0?'القماش غير مسعّر أو تسعيره خاص. راجع المدير.':it.offer==null?'اختر العرض أول':'اختر القماش واكتب المقاس'}</span>`}
+  ${tallPill(it,c)}${c.both&&c.save>0?pill('عرض الطبقتين: وفّر '+money(c.saveShow),'ok'):''}<b class="num">${money(c.total)}${c.total?' <small class="muted">قبل الضريبة</small>':''}</b>${qtyTxt(it,c)?`<span class="muted" style="flex-basis:100%">القماش: ${esc(qtyTxt(it,c))}</span>`:''}${fitTxt(it,c)}`}
+/* العرض: الفئة يختارها الموظف أول، وتتحدد الأقمشة عليها. «مكس» يفتح كل الأقمشة والسعر على أعلى فئة.
+   لو الفئة ما فيها نوع معيّن (المميزة بلا بلاك أوت) يؤخذ من الفئة اللي تحتها. */
+const priced=f=>f.tier!=null&&f.tier<tiers().length;
+const offerTier=(T,kind)=>{for(let t=+T;t>=0;t--)if(FABRICS.some(f=>f.active&&f.kind===kind&&f.tier===t))return t;return+T};
+const inOffer=(f,o)=>priced(f)&&(o==='mix'||f.tier===offerTier(o,f.kind));
+function offerOf(it){const a=[fab(it.f1),fab(it.f2)].filter(Boolean);if(!a.length)return null;if(a.some(f=>!priced(f)))return'mix';const t=Math.max(...a.map(f=>f.tier));return a.every(f=>inOffer(f,t))&&(a.length<2||a[0].kind!==a[1].kind)?t:'mix'}
+const enDig=v=>String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();
+/* أقمشة الخانة: حسب العرض، والطبقة الثانية من النوع الثاني عشان ينطبق سعر الطبقتين */
+function fabFind(it,k,q){const other=fab(it[k==='f1'?'f2':'f1']),Q=enDig(q).toUpperCase(),dg=c=>c.replace(/^[A-Z]+-/,''),
+    rank=f=>!Q?0:f.code===Q||dg(f.code)===Q?0:dg(f.code).startsWith(Q)||f.code.startsWith(Q)?1:f.code.includes(Q)||(f.name||'').includes(Q)?2:9;
+  const pool=FABRICS.filter(f=>f.active&&inOffer(f,it.offer)&&!(other&&(f.code===other.code||(it.offer!=='mix'&&f.kind===other.kind))));
+  return pool.map(f=>[rank(f),f]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].tier-b[1].tier||a[1].code.localeCompare(b[1].code)).map(x=>x[1])}
+let fbS={i:-1,k:'',sel:0,list:[]};
+function fbDraw(){const{i,k,list,sel}=fbS,p=$('it'+i+k+'p'),it=draft&&draft.items[i],e=$('it'+i+k);if(!p||!it)return;const Q=enDig(e.value).toUpperCase(),h=+it.h||0;e.setAttribute('aria-expanded','true');
+  let why='';if(!list.length){const f=FABRICS.find(x=>Q&&(x.code===Q||x.code.replace(/^[A-Z]+-/,'')===Q)),o=fab(it[k==='f1'?'f2':'f1']);
+    why=!f?'ما فيه قماش بهذا الرقم.':!f.active||!priced(f)?f.code+' موقوف أو غير مسعّر. راجع المدير.':!inOffer(f,it.offer)?f.code+' من فئة '+tierName(f.tier)+'. غيّر العرض أو اختر مكس.':o?f.code+' نفس نوع الطبقة الأخرى. اختر مكس لو العميل يبغاه.':''}
+  p.innerHTML=list.length?list.map((f,n)=>`<button type="button" tabindex="-1" role="option" aria-selected="${n===sel}" class="opt ${n===sel?'on':''}" data-fbpick="${esc(f.code)}"><b class="num">${esc(f.code)}</b><span>${esc(f.name||(f.kind==='sheer'?'شيفون':'أساسي'))}</span>${it.offer==='mix'?`<small>${esc(tierName(f.tier))}</small>`:''}<small class="${h&&h>maxH(f)+1e-9?'hi':''}">${h&&h>maxH(f)+1e-9?'زيادة ارتفاع، حده '+maxH(f):'حتى '+maxH(f)+' م'}</small></button>`).join(''):`<p class="muted">${esc(why)}</p>`;
+  const on=p.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
+function fbOpen(e,all){const i=+e.dataset.i,k=e.dataset.fb;fbClose();fbS={i,k,sel:0,list:fabFind(draft.items[i],k,all?'':e.value)};fbDraw()}
+function fbClose(){document.querySelectorAll('#qItems .fbp').forEach(p=>p.innerHTML='');document.querySelectorAll('#qItems [data-fb]').forEach(e=>e.setAttribute('aria-expanded','false'))}
+const fbVal=c=>{const f=fab(c);return c?c+(f&&f.name?' · '+f.name:''):''};
+function fbSet(i,k,code){const it=draft.items[i],ch=it[k]!==code;it[k]=code;if(ch&&code)it[k==='f1'?'color1':'color2']='';reprice(it);fbClose();const e=$('it'+i+k);e.value=fbVal(code);e.classList.remove('bad');if(ch){const c=$('it'+i+(k==='f1'?'color1':'color2'));if(c&&code)c.value=''}drawQTot()}
+/* الخروج من الخانة: الرقم المطابق أو الخيار الوحيد يُعتمد، وغيره يرجع للمختار قبل */
+function fbLeave(e){const i=+e.dataset.i,k=e.dataset.fb,it=draft&&draft.items[i];if(!it)return;const v=e.value.trim();if(!v){if(it[k])fbSet(i,k,'');else fbClose();return}if(v===fbVal(it[k]))return fbClose();
+  const Q=enDig(v).toUpperCase(),L=fabFind(it,k,v),x=L.filter(f=>f.code===Q||f.code.replace(/^[A-Z]+-/,'')===Q),f=x.length===1?x[0]:L.length===1?L[0]:null;
+  if(f)fbSet(i,k,f.code);else{fbClose();e.value=fbVal(it[k]);toast('ما انحفظ «'+v+'». اختر القماش من القائمة.',true)}}
+function setOffer(i,v){const it=draft.items[i];it.offer=v==='mix'?'mix':+v;for(const k of['f1','f2']){const f=fab(it[k]);if(f&&!inOffer(f,it.offer)){it[k]='';it[k==='f1'?'color1':'color2']=''}}
+  const a=fab(it.f1),b=fab(it.f2);if(it.offer!=='mix'&&a&&b&&a.kind===b.kind){it.f2='';it.color2=''}reprice(it);drawItems()}
+$('qItems').addEventListener('focusin',e=>{const t=e.target;if(t.dataset.fb){t.select();fbOpen(t,true)}});
+$('qItems').addEventListener('focusout',e=>{if(e.target.dataset.fb)fbLeave(e.target)});
+$('qItems').addEventListener('input',e=>{if(e.target.dataset.fb)fbOpen(e.target)});
+$('qItems').addEventListener('mousedown',e=>{if(e.target.closest('.fbp'))e.preventDefault()});
+$('qItems').addEventListener('click',e=>{const b=e.target.closest('[data-fbpick]');if(b){const{i,k}=fbS;fbSet(i,k,b.dataset.fbpick);$('it'+i+(k==='f1'?'color1':'color2')).focus()}});
+$('qItems').addEventListener('keydown',e=>{const t=e.target;if(!t.dataset.fb)return;const open=!!$(t.id+'p').innerHTML,n=fbS.list.length;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!open)return fbOpen(t);if(n){fbS.sel=(fbS.sel+(e.key==='ArrowDown'?1:n-1))%n;fbDraw()}}
+  else if(e.key==='Enter'){e.preventDefault();if(open&&n){const{i,k}=fbS;fbSet(i,k,fbS.list[fbS.sel].code);$('it'+i+(k==='f1'?'color1':'color2')).focus()}}
+  else if(e.key==='Escape'&&open){e.preventDefault();e.stopPropagation();t.value=fbVal(draft.items[+t.dataset.i][t.dataset.fb]);fbClose()}});
+function layRow(it,i,n){const k='f'+n,off=it.offer==null,ck='color'+n,sk=n===1?'style':'style2',pk=n===1?'panels':'panels2',dis=off?'disabled':'';
+  return `<div class="ly"><b class="ln">${n===1?'الطبقة الأولى':'الطبقة الثانية<small>اختياري</small>'}</b>
+   <label class="fx">الصنف<span class="fbw"><input id="it${i}${k}" data-i="${i}" data-fb="${k}" role="combobox" aria-expanded="false" aria-controls="it${i}${k}p" autocomplete="off" ${dis} placeholder="${off?'اختر العرض أول':'اكتب رقم القماش'}" value="${esc(fbVal(it[k]))}"><span class="fbp" id="it${i}${k}p" role="listbox"></span></span></label>
+   <label>اللون<input id="it${i}${ck}" data-i="${i}" data-k="${ck}" value="${esc(it[ck])}" placeholder="رقم اللون" autocomplete="off" ${dis}></label>
+   <label>التفصيل<select id="it${i}${sk}" data-i="${i}" data-k="${sk}" ${dis}>${STYLES.filter(s=>s.active||s.name===it[sk]).map(s=>`<option ${s.name===it[sk]?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+   <label>الفتح<select id="it${i}${pk}" data-i="${i}" data-k="${pk}" ${dis}>${opts([['2','اتجاهين'],['1','اتجاه واحد']],String(dirOf(it,n-1)))}</select></label></div>`}
+function drawItems(){
+  $('qItems').innerHTML=draft.items.map((it,i)=>{if(it.offer===undefined)it.offer=offerOf(it);return `<article class="ed"><header><b>ستارة ${i+1}</b><button type="button" class="lnk" data-act="delItem" data-i="${i}">حذف</button></header>
+   <div class="ofr" role="group" aria-label="العرض">${tiers().map((t,n)=>`<button type="button" class="of ${it.offer===n?'on':''}" aria-pressed="${it.offer===n}" data-act="offer" data-i="${i}" data-v="${n}"><b>${esc(t.name)}</b><small>طبقتين ${num(t.two)} للمتر</small></button>`).join('')}<button type="button" class="of ${it.offer==='mix'?'on':''}" aria-pressed="${it.offer==='mix'}" data-act="offer" data-i="${i}" data-v="mix"><b>مكس</b><small>من كل الفئات</small></button></div>
+   <div class="ly sz"><b class="ln">المقاس</b><label class="fx">الغرفة<input id="it${i}room" data-i="${i}" data-k="room" value="${esc(it.room)}" placeholder="المجلس" autocomplete="off"></label>
    <label>العرض م<input id="it${i}w" type="number" min="0" step="0.01" inputmode="decimal" data-i="${i}" data-k="w" value="${it.w}"></label>
    <label>الارتفاع م<input id="it${i}h" type="number" min="0" step="0.01" inputmode="decimal" data-i="${i}" data-k="h" value="${it.h}"></label>
-   <label class="x2">الطبقة الثانية (اختياري)<select id="it${i}f2" data-i="${i}" data-k="f2">${fo(it.f2)}</select></label>
-   <label>لون الطبقة الثانية<input id="it${i}color2" data-i="${i}" data-k="color2" value="${esc(it.color2)}" placeholder="رقم اللون" autocomplete="off"></label>
-   <label>تفصيل الطبقة الثانية<select id="it${i}style2" data-i="${i}" data-k="style2">${STYLES.filter(s=>s.active||s.name===it.style2).map(s=>`<option ${s.name===it.style2?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
-   <label>الفتح<select id="it${i}panels" data-i="${i}" data-k="panels">${opts([['2','فتحتين'],['1','فتحة وحدة']],String(+it.panels===1?1:2))}</select></label>
-   <label class="x2">الغرفة<input id="it${i}room" data-i="${i}" data-k="room" value="${esc(it.room)}" placeholder="المجلس" autocomplete="off"></label>
-   <label class="w">ملاحظة<input id="it${i}note" data-i="${i}" data-k="note" value="${esc(it.note)}" autocomplete="off"></label></div>
-   <footer class="sum" id="sum${i}">${itemSum(it,i)}</footer></article>`).join('');drawQTot()}
+   <label>العدد<input id="it${i}qty" type="number" min="1" step="1" inputmode="numeric" data-i="${i}" data-k="qty" value="${it.qty}"></label></div>
+   ${layRow(it,i,1)}${layRow(it,i,2)}
+   <div class="ly nt1"><b class="ln">ملاحظة</b><label><input id="it${i}note" data-i="${i}" data-k="note" value="${esc(it.note)}" aria-label="ملاحظة الستارة" autocomplete="off"></label></div>
+   <footer class="sum" id="sum${i}">${itemSum(it,i)}</footer></article>`}).join('');drawQTot()}
 function drawQTot(){draft.items.forEach((it,i)=>{const s=$('sum'+i);if(s)s.innerHTML=itemSum(it,i)});$('qTot').innerHTML=totHtml(draft.items,draft.disc);
   $('qWarn').innerHTML=!isMgr()&&(+draft.disc||0)>+CFG.rep_discount_limit?`<div class="note warn">خصم أعلى من ${+CFG.rep_discount_limit}% يحتاج موافقة المدير قبل الإرسال.</div>`:''}
 function openQuote(){$('quoteT').textContent=draft.id?'تعديل عرض سعر '+draft.no:'عرض سعر جديد';$('qErr').textContent='';$('qDisc').value=draft.disc;$('qNotes').value=draft.notes;drawQCust();drawItems();if(!$('dQuote').open)$('dQuote').showModal()}
@@ -551,7 +604,8 @@ function drawOrder(){const o=odraft,q=quote(o.qid);$('orderT').textContent='أم
    <label>العرض الفعلي م<input id="oi${i}w" type="number" min="0" step="0.01" inputmode="decimal" data-i="${i}" data-k="w" value="${it.w}"></label>
    <label>الارتفاع من الأرض للسقف ناقص 1 سم، م<input id="oi${i}h" type="number" min="0" step="0.01" inputmode="decimal" data-i="${i}" data-k="h" value="${it.h}"></label>
    <label>التركيب<select id="oi${i}mount" data-i="${i}" data-k="mount">${opts([['','—'],['سقف','سقف'],['جدار','جدار']],it.mount)}</select></label>
-   <label>الفتح<select id="oi${i}direction" data-i="${i}" data-k="direction">${opts([['','—'],['اتجاه واحد','اتجاه واحد'],['اتجاهين','اتجاهين']],it.direction)}</select></label>
+   <label>${it.f2?'فتح الطبقة الأولى':'الفتح'}<select id="oi${i}direction" data-i="${i}" data-k="direction">${opts([['','—'],['اتجاه واحد','اتجاه واحد'],['اتجاهين','اتجاهين']],it.direction)}</select></label>${it.f2?`
+   <label>فتح الطبقة الثانية<select id="oi${i}panels2" data-i="${i}" data-k="panels2">${opts([['2','اتجاهين'],['1','اتجاه واحد']],String(dirOf(it,1)))}</select></label>`:''}
    <label class="w">تفاصيل وملاحظات للمصنع والفني<input id="oi${i}note" data-i="${i}" data-k="note" value="${esc(it.note)}" autocomplete="off"></label></div>
    <footer class="sum" id="osum${i}">${oSum(it,i)}</footer></article>`).join('');
   $('oNote').value=o.note;$('oDue').value=o.due;drawOTot()}
@@ -559,7 +613,7 @@ function drawOTot(){const o=odraft,q=quote(o.qid),t=oTot(o),qt=q?qTot(q):t,df=r2
   $('oTot').innerHTML=totHtml(o.items,o.disc)+(df?`<div class="note ${df>0?'warn':'ok'}">عرض السعر ${money(qt)} · الفرق ${df>0?'+':''}${money(df)}</div>`:'')}
 async function saveOrder(send){const o=odraft,E=$('oErr');const bad=o.items.findIndex(it=>!(+it.w>0&&+it.h>0));
   if(bad>=0)return E.textContent='الستارة '+(bad+1)+': اكتب العرض والارتفاع الفعليين.';
-  if(await run(async()=>{for(const it of o.items)ok(await T('order_items').update({width:+it.w,height:+it.h,mount:it.mount,direction:it.direction,note:it.note,panels:+it.panels===1?1:2}).eq('id',it.id));
+  if(await run(async()=>{for(const it of o.items)ok(await T('order_items').update({width:+it.w,height:+it.h,mount:it.mount,direction:it.direction,note:it.note,panels:dirOf(it,0),panels2:it.f2?dirOf(it,1):null}).eq('id',it.id));
     ok(await T('orders').update({note:$('oNote').value.trim(),due:$('oDue').value||o.due}).eq('id',o.id));
     if(send)ok(await T('orders').update({status:'بانتظار الموافقة'}).eq('id',o.id))},E)){$('dOrder').close();odraft=null;openSheet('o',o.id);toast(send?'تم الإرسال للمدير.':'تم الحفظ.')}}
 
@@ -604,12 +658,15 @@ document.addEventListener('click',async e=>{
   else if(a==='qPick'){draft.cid=id;drawQCust()}
   else if(a==='qUnpick'){draft.cid='';drawQCust();$('qCustQ').focus()}
   else if(a==='qNewCust')openCust(b.dataset.q||'',cid=>{draft.cid=cid;drawQCust()});
-  else if(a==='addItem'){draft.items.push(newItem());drawItems();const n=draft.items.length-1;$('it'+n+'f1').focus()}
+  else if(a==='addItem'){draft.items.push(newItem());drawItems();const n=draft.items.length-1,x=$('qItems').querySelector(`[data-act=offer][data-i="${n}"]`);x.focus();x.closest('.ed').scrollIntoView({block:'nearest'})}
+  else if(a==='offer'){const i=+b.dataset.i;setOffer(i,b.dataset.v);const it=draft.items[i],x=$('it'+i+(!it.room?'room':!it.f1?'f1':'f2'));if(x)x.focus()}
   else if(a==='delItem'){draft.items.splice(+b.dataset.i,1);if(!draft.items.length)draft.items.push(newItem());drawItems()}
   else if(a==='okDisc')run(async()=>ok(await T('quotes').update({disc_approved:true}).eq('id',id)));
   else if(a==='qSet')run(async()=>ok(await T('quotes').update({status:b.dataset.s}).eq('id',id)));
   else if(a==='print')printQuote(quote(id));
   else if(a==='pSupp')printSupplier(quote(id),b.dataset.s);
+  else if(a==='pAlX'){pNeed().forEach(q=>pSeen.add(q.id));$('pAlert').hidden=true}
+  else if(a==='pAlGo'){pNeed().forEach(q=>pSeen.add(q.id));$('pAlert').hidden=true;location.hash='#purchases'}
   else if(a==='pInt')printInternal(quote(id));
   else if(a==='pTail')printTailor(order(id));
   else if(a==='toOrder'){const q=quote(id);let oid;
@@ -668,7 +725,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   else if(f==='fQuote'){const E=$('qErr'),d=draft;d.disc=Math.min(100,Math.max(0,+$('qDisc').value||0));d.notes=$('qNotes').value.trim();
     if(!d.cid)return E.textContent='اختر العميل.';
     for(let i=0;i<d.items.length;i++){const it=d.items[i],n='الستارة '+(i+1)+': ';
-      if(!it.f1)return E.textContent=n+'اختر قماش الطبقة الأولى.';if(!(+it.w>0&&+it.h>0))return E.textContent=n+'اكتب العرض والارتفاع.';
+      if(it.offer==null)return E.textContent=n+'اختر العرض.';if(!it.f1)return E.textContent=n+'اختر قماش الطبقة الأولى.';if(!(+it.w>0&&+it.h>0))return E.textContent=n+'اكتب العرض والارتفاع.';
       if(!String(it.color1||'').trim()||(it.f2&&!String(it.color2||'').trim()))return E.textContent=n+'اكتب اللون لكل طبقة عشان نتأكد من توفره.';
       if(it.f2&&it.f2===it.f1)return E.textContent=n+'الطبقتان نفس القماش.';
       if(!(calc(it).total>0)||(it.f2&&!(+it.base2>0)))return E.textContent=n+'القماش غير مسعّر أو تسعيره خاص. راجع المدير.'}
