@@ -1,4 +1,4 @@
-/* Secret ERP — الإصدار 7. البيانات والصلاحيات في Supabase، والحماية مفروضة على الجداول نفسها. */
+/* Secret ERP — الإصدار 8. البيانات والصلاحيات في Supabase، والحماية مفروضة على الجداول نفسها. */
 const SB_URL='https://ojkoziceccsbnidteecf.supabase.co';
 const SB_KEY='sb_publishable_kYkSVXnb5eVhkMtQ4fVTcA_7VMi_NOp'; /* مفتاح عام مصمم ليظهر في المتصفح */
 const sb=supabase.createClient(SB_URL,SB_KEY);
@@ -75,6 +75,11 @@ function calc(it){
 /* سطر كمية القماش للعرض الداخلي وأمر التشغيل */
 const qtyTxt=(it,c)=>!it.fx?'':[[it.f1,c.g1],[it.f2,c.g2]].filter(x=>x[0]&&x[1]&&x[1].Q>0).map(([f,g])=>fabLabel(f)+': '+num(g.Q*(+it.qty||1))+' م'+(it.fx.rule===2?(g.N?' ('+g.N+' فجات × '+num(g.D)+' م)':' ('+num(+it.w)+' × '+num(g.F)+')'):g.N?' ('+g.N+' شرائح × '+num(g.D)+' م)':' (قطعة بالعرض، القصّة '+num(g.D)+' م)')).join(' · ');
 const tallPill=(it,c)=>c.tall?pill(it.fx&&it.fx.rule===2?'حساب بالفجات'+(c.up>0?' +'+c.up+'%':''):it.fx?'الارتفاع أعلى من الرول: شرائح طولية +'+c.up+'%':'ارتفاع أعلى من عرض القماش +'+it.tall+'%','warn'):'';
+/* أقصى ارتفاع للقماش على السعر العادي، وأقمشة بديلة من نفس النوع والفئة تكفي ارتفاع العميل */
+const maxH=f=>f&&+f.roll>0?r2(+f.roll/100-0.15):0;
+function fitTxt(it,c){const h=+it.h;if(!it.fx||it.fx.rule!==2||!c.tall||!(h>0))return'';
+  return [[it.f1,c.t1],[it.f2,c.t2]].filter(x=>x[0]&&x[1]).map(([code])=>{const f=fab(code);if(!f)return'';const L=FABRICS.filter(x=>x.active&&x.code!==code&&x.kind===f.kind&&x.tier===f.tier&&maxH(x)>=h-1e-9).map(x=>x.code);
+    return esc(code)+' حده '+maxH(f)+' م. '+(L.length?'بدون زيادة ارتفاع من نفس الفئة: '+L.slice(0,8).map(esc).join('، ')+(L.length>8?' و'+(L.length-8)+' غيرها':''):'ما فيه قماش من نفس الفئة يكفي الارتفاع.')}).filter(Boolean).map(t=>`<span class="muted" style="flex-basis:100%">${t}</span>`).join('')}
 const styleTxt=it=>(it.style||'')+(it.f2&&it.style2&&it.style2!==it.style?' + '+it.style2:'');
 function totals(items,disc){const C=items.map(calc),v=1+(+CFG.vat_rate||0);
   /* بنود الفئات: الإجمالي من السعر الشامل مباشرة عشان ما تنقص هللة، والضريبة هي الفرق */
@@ -517,8 +522,8 @@ function drawQCust(){const c=draft.cid&&cust(draft.cid);$('qCustBox').innerHTML=
 /* عرض السعر */
 const newItem=()=>{const it={room:'',style:(STYLES.find(s=>s.active)||{}).name||'',f1:'',f2:'',base1:0,base2:0,roll1:0,roll2:0,tall:0,bundle:0,w:'',h:'',qty:1,note:'',color1:'',color2:'',panels:2};const am=STYLES.find(s=>s.active&&s.full<3&&s.name!==it.style);it.style2=am?am.name:it.style;it.fx=fxNow(it);return it};
 function itemSum(it,i){const c=calc(it);return `${c.per?`${c.tier!=null?pill(tierName(c.tier),'info'):''}<span><span class="num">${money(it.fx&&it.fx.inc1!=null?c.perInc:c.per)}</span> للمتر${it.fx&&it.fx.inc1!=null?' شامل':''} × <span class="num">${+it.w||0}</span> م × <span class="num">${+it.qty||0}</span></span>`:`<span class="muted">${it.f1&&it.fx&&it.fx.inc1===0?'القماش غير مسعّر أو تسعيره خاص. راجع المدير.':'اختر القماش واكتب المقاس'}</span>`}
-  ${tallPill(it,c)}${c.both&&c.save>0?pill('عرض الطبقتين: وفّر '+money(c.saveShow),'ok'):''}<b class="num">${money(c.total)}</b>${qtyTxt(it,c)?`<span class="muted" style="flex-basis:100%">القماش: ${esc(qtyTxt(it,c))}</span>`:''}`}
-function drawItems(){const fo=sel=>`<option value="">—</option>`+FABRICS.filter(f=>f.active||f.code===sel).map(f=>`<option value="${esc(f.code)}" ${f.code===sel?'selected':''}>${esc(f.code)}${f.name?' — '+esc(f.name):''} · ${f.kind==='sheer'?'شيفون':'أساسي'} · ${esc(tierName(f.tier))}</option>`).join('')+(sel&&!fab(sel)?`<option selected>${esc(sel)}</option>`:'');
+  ${tallPill(it,c)}${c.both&&c.save>0?pill('عرض الطبقتين: وفّر '+money(c.saveShow),'ok'):''}<b class="num">${money(c.total)}</b>${qtyTxt(it,c)?`<span class="muted" style="flex-basis:100%">القماش: ${esc(qtyTxt(it,c))}</span>`:''}${fitTxt(it,c)}`}
+function drawItems(){const fo=sel=>`<option value="">—</option>`+FABRICS.filter(f=>f.active||f.code===sel).map(f=>`<option value="${esc(f.code)}" ${f.code===sel?'selected':''}>${esc(f.code)}${f.name?' — '+esc(f.name):''} · ${f.kind==='sheer'?'شيفون':'أساسي'} · ${esc(tierName(f.tier))}${maxH(f)?' · حتى '+maxH(f)+' م':''}</option>`).join('')+(sel&&!fab(sel)?`<option selected>${esc(sel)}</option>`:'');
   $('qItems').innerHTML=draft.items.map((it,i)=>`<article class="ed"><header><b>ستارة ${i+1}</b><button type="button" class="lnk" data-act="delItem" data-i="${i}">حذف</button></header><div class="eg">
    <label class="x2">الصنف (الطبقة الأولى)<select id="it${i}f1" data-i="${i}" data-k="f1">${fo(it.f1)}</select></label>
    <label>اللون<input id="it${i}color1" data-i="${i}" data-k="color1" value="${esc(it.color1)}" placeholder="رقم اللون" autocomplete="off"></label>
@@ -569,7 +574,7 @@ function printQuote(q){const c=cust(q.cid),t=totals(q.items,q.disc),terms=(CFG.t
   $('print').innerHTML=`<div class="qdoc"><div class="qh"><div class="qn">${LOGO}<b>${esc(nm)}</b></div><div class="qm"><span>رقم <strong>${q.no}</strong></span><span>التاريخ ${dt(q.date)}</span><span>صالح حتى ${dt(iso(e))}</span></div><h1>عرض سعر</h1></div>
   <div class="qc"><div><i>العميل</i><b>${esc(c.name)}</b></div><div><i>الجوال</i><b dir="ltr">${esc(c.phone)}</b></div>${c.district?`<div><i>الحي</i><b>${esc(c.district)}</b></div>`:''}</div>
   <table class="qt"><thead><tr><th>#</th><th>الغرفة</th><th>الوصف</th><th>العرض × الارتفاع م</th><th>العدد</th><th>سعر المتر</th><th>الإجمالي</th></tr></thead><tbody>
-  ${q.items.map((it,i)=>{const k=calc(it);return `<tr><td>${i+1}</td><td>${esc(it.room||'—')}</td><td><b>${esc(k.tier!=null?tierName(k.tier):[it.f1,it.f2].filter(Boolean).map(fabLabel).join(' + '))}</b>${[[it.f1,it.style,it.color1],[it.f2,it.style2||it.style,it.color2]].filter(x=>x[0]).map(([f,st,cl])=>`<br>${st?esc(st)+' · ':''}<bdi dir="ltr">${esc(f)}</bdi>${cl?' · لون '+esc(cl):''}`).join('')}</td><td>${it.legacy?'—':it.w+' × '+it.h}</td><td>${it.qty}</td><td>${money(k.per)}</td><td><b>${money(k.total)}</b></td></tr>`}).join('')}</tbody></table>
+  ${q.items.map((it,i)=>{const k=calc(it);return `<tr><td>${i+1}</td><td>${esc(it.room||'—')}</td><td><b>${esc(k.tier!=null?tierName(k.tier):[it.f1,it.f2].filter(Boolean).map(fabLabel).join(' + '))}</b>${[[it.f1,it.style,it.color1],[it.f2,it.style2||it.style,it.color2]].filter(x=>x[0]).map(([f,st,cl])=>`<br>${st?esc(st)+' · ':''}<bdi dir="ltr">${esc(f)}</bdi>${cl?' · لون '+esc(cl):''}`).join('')}${k.tall&&k.up>0?`<br><small>السعر يشمل زيادة ارتفاع ${+it.h} م</small>`:''}</td><td>${it.legacy?'—':it.w+' × '+it.h}</td><td>${it.qty}</td><td>${money(k.per)}</td><td><b>${money(k.total)}</b></td></tr>`}).join('')}</tbody></table>
   <div class="qb"><div class="qp"><p>السعر شامل المسار والتركيب.</p><p>الدفعة المقدمة ${+CFG.deposit_pct}%: <b>${money(t.total*CFG.deposit_pct/100)} ر.س</b></p>${q.notes?`<p>${esc(q.notes)}</p>`:''}</div>${totHtml(q.items,q.disc).replace('<dt>الإجمالي</dt>','<dt>الإجمالي قبل الضريبة</dt>')}</div>
   <div class="qf">${terms.length?`<div class="qr"><h3>الشروط والأحكام</h3><ol>${terms.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}${ib||ids?`<div class="qi">${ib?`<span>التحويل البنكي باسم</span>`:''}<b>${esc(nm)}</b>${ib?`<strong dir="ltr">${ib}</strong>`:''}${ids?`<span>${ids}</span>`:''}</div>`:''}</div></div>`;
   /* الخط يُحمّل قبل الطباعة، وإلا تطلع بخط بديل */
