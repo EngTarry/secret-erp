@@ -1,4 +1,4 @@
-/* Secret ERP — الإصدار 6. البيانات والصلاحيات في Supabase، والحماية مفروضة على الجداول نفسها. */
+/* Secret ERP — الإصدار 7. البيانات والصلاحيات في Supabase، والحماية مفروضة على الجداول نفسها. */
 const SB_URL='https://ojkoziceccsbnidteecf.supabase.co';
 const SB_KEY='sb_publishable_kYkSVXnb5eVhkMtQ4fVTcA_7VMi_NOp'; /* مفتاح عام مصمم ليظهر في المتصفح */
 const sb=supabase.createClient(SB_URL,SB_KEY);
@@ -251,6 +251,10 @@ function vSettings(){
   ${tiers().map((t,i)=>`<tr><td><input id="tg${i}name" value="${esc(t.name)}" aria-label="اسم الفئة ${i+1}" style="min-width:110px"></td>${['main','sheer','single','alone','two','wv'].map(k=>`<td><input id="tg${i}${k}" type="number" min="0" step="0.5" value="${k==='wv'?wvOf(t):+t[k]}" aria-label="${k} ${esc(t.name)}"></td>`).join('')}</tr>`).join('')}</table></div>
   <div class="acts"><button class="btn gold">حفظ الفئات</button></div></form>
   <h2>قواعد التسعير والشروط</h2><form id="fCfg" class="panel"><div class="fg">
+   <label>اسم الجهة في عرض السعر<input id="gIss" value="${esc(CFG.issuer_name||'')}" autocomplete="off"></label>
+   <label>رقم الآيبان (يُطبع في عرض السعر)<input id="gIban" value="${esc(CFG.issuer_iban||'')}" dir="ltr" autocomplete="off" placeholder="SA"></label>
+   <label>الرقم الضريبي للجهة (15 رقم)<input id="gVatNo" value="${esc(CFG.issuer_vat||'')}" dir="ltr" inputmode="numeric" autocomplete="off"></label>
+   <label>رقم السجل التجاري<input id="gCr" value="${esc(CFG.issuer_cr||'')}" dir="ltr" inputmode="numeric" autocomplete="off"></label>
    <label>اسم الشركة<input id="gName" value="${esc(CFG.company_name)}" autocomplete="off"></label>
    <label>حصة القماش من سعر المتر % (لحساب زيادة الفجات)<input id="gShare" type="number" min="0" max="100" step="1" value="${+CFG.fabric_share}"></label>
    <label>حد خصم المندوب بدون موافقة %<input id="gDisc" type="number" min="0" max="100" step="0.5" value="${+CFG.rep_discount_limit}"></label>
@@ -554,13 +558,22 @@ async function saveOrder(send){const o=odraft,E=$('oErr');const bad=o.items.find
     ok(await T('orders').update({note:$('oNote').value.trim(),due:$('oDue').value||o.due}).eq('id',o.id));
     if(send)ok(await T('orders').update({status:'بانتظار الموافقة'}).eq('id',o.id))},E)){$('dOrder').close();odraft=null;openSheet('o',o.id);toast(send?'تم الإرسال للمدير.':'تم الحفظ.')}}
 
-function printQuote(q){const c=cust(q.cid),t=totals(q.items,q.disc),terms=(CFG.terms||'').split('\n').map(s=>s.trim()).filter(Boolean);
-  $('print').innerHTML=`<header><h1>${esc(CFG.company_name)}</h1><div><b>عرض سعر ${q.no}</b><span>${q.date} · صالح ${q.valid} يوم</span></div></header>
-  <p class="pc"><b>${esc(c.name)}</b> · <span class="num">${esc(c.phone)}</span>${c.district?' · '+esc(c.district):''} · مسؤول المبيعات: ${esc(uname(q.by))}</p>
-  <table><tr><th>#</th><th>الغرفة</th><th>الوصف</th><th>العرض × الارتفاع م</th><th>العدد</th><th>سعر المتر</th><th>الإجمالي</th></tr>
-  ${q.items.map((it,i)=>{const k=calc(it);return `<tr><td>${i+1}</td><td>${esc(it.room)}</td><td>${esc(fabLabel(it.f1))}${it.f2?' + '+esc(fabLabel(it.f2)):''}${it.style?'<br>'+esc(styleTxt(it)):''}${it.color1?'<br>اللون: '+esc([it.color1,it.f2&&it.color2].filter(Boolean).join(' + ')):''}${k.both&&k.save>0?'<br><small>عرض الطبقتين: وفّرت '+money(k.saveShow)+'</small>':''}</td><td>${it.legacy?'—':it.w+' × '+it.h}</td><td>${it.qty}</td><td>${money(k.per)}</td><td>${money(k.total)}</td></tr>`}).join('')}</table>
-  ${totHtml(q.items,q.disc)}<p>السعر شامل المسار والتركيب. الدفعة المقدمة ${+CFG.deposit_pct}%: ${money(t.total*CFG.deposit_pct/100)} ر.س</p>${q.notes?`<p>${esc(q.notes)}</p>`:''}
-  ${terms.length?`<h3>الشروط والأحكام</h3><ol>${terms.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}`;window.print()}
+/* شعار الجهة في عرض السعر: مربع أبيض وأسود */
+const LOGO='<svg viewBox="52 52 1134 618" class="lgo" role="img" aria-label="EKMAL"><path fill="#000" fill-rule="evenodd" d="M130 232L130 62L298 160L298 418L262 418L262 182L166 126L166 204ZM62 660L62 334L226 214L226 660L190 660L190 284L98 352L98 660ZM126 660L126 372L162 346L162 660ZM262 440L382 440L382 482L308 482L308 528L372 528L372 570L308 570L308 618L382 618L382 660L262 660ZM406 440L452 440L452 532L510 440L564 440L494 545L566 660L511 660L464 583L452 601L452 660L406 660ZM590 660L590 440L636 440L690 550L744 440L790 440L790 660L744 660L744 536L704 618L676 618L636 536L636 660ZM806 660L888 440L934 440L1016 660L966 660L951 618L871 618L856 660ZM1038 440L1084 440L1084 618L1176 618L1176 660L1038 660ZM886 576L936 576L911 504Z"/></svg>';
+/* التحقق من رقم الآيبان (mod 97): يمنع حفظ رقم فيه خطأ كتابة */
+const ibanClean=v=>String(v||'').replace(/[\s-]/g,'').toUpperCase();
+function ibanOk(v){if(!/^SA\d{22}$/.test(v))return false;const r=(v.slice(4)+v.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const c of r)m=(m*10+ +c)%97;return m===1}
+function printQuote(q){const c=cust(q.cid),t=totals(q.items,q.disc),terms=(CFG.terms||'').split('\n').map(s=>s.trim()).filter(Boolean),nm=CFG.issuer_name||CFG.company_name,ib=ibanClean(CFG.issuer_iban),dt=x=>x.split('-').reverse().join('/');
+  const e=new Date(q.date+'T12:00');e.setDate(e.getDate()+ +q.valid);
+  const ids=[CFG.issuer_cr&&'السجل التجاري '+esc(CFG.issuer_cr),CFG.issuer_vat&&'الرقم الضريبي '+esc(CFG.issuer_vat)].filter(Boolean).join(' · ');
+  $('print').innerHTML=`<div class="qdoc"><div class="qh"><div class="qn">${LOGO}<b>${esc(nm)}</b></div><div class="qm"><span>رقم <strong>${q.no}</strong></span><span>التاريخ ${dt(q.date)}</span><span>صالح حتى ${dt(iso(e))}</span></div><h1>عرض سعر</h1></div>
+  <div class="qc"><div><i>العميل</i><b>${esc(c.name)}</b></div><div><i>الجوال</i><b dir="ltr">${esc(c.phone)}</b></div>${c.district?`<div><i>الحي</i><b>${esc(c.district)}</b></div>`:''}</div>
+  <table class="qt"><thead><tr><th>#</th><th>الغرفة</th><th>الوصف</th><th>العرض × الارتفاع م</th><th>العدد</th><th>سعر المتر</th><th>الإجمالي</th></tr></thead><tbody>
+  ${q.items.map((it,i)=>{const k=calc(it);return `<tr><td>${i+1}</td><td>${esc(it.room||'—')}</td><td><b>${esc(k.tier!=null?tierName(k.tier):[it.f1,it.f2].filter(Boolean).map(fabLabel).join(' + '))}</b>${[[it.f1,it.style,it.color1],[it.f2,it.style2||it.style,it.color2]].filter(x=>x[0]).map(([f,st,cl])=>`<br>${st?esc(st)+' · ':''}<bdi dir="ltr">${esc(f)}</bdi>${cl?' · لون '+esc(cl):''}`).join('')}</td><td>${it.legacy?'—':it.w+' × '+it.h}</td><td>${it.qty}</td><td>${money(k.per)}</td><td><b>${money(k.total)}</b></td></tr>`}).join('')}</tbody></table>
+  <div class="qb"><div class="qp"><p>السعر شامل المسار والتركيب.</p><p>الدفعة المقدمة ${+CFG.deposit_pct}%: <b>${money(t.total*CFG.deposit_pct/100)} ر.س</b></p>${q.notes?`<p>${esc(q.notes)}</p>`:''}</div>${totHtml(q.items,q.disc).replace('<dt>الإجمالي</dt>','<dt>الإجمالي قبل الضريبة</dt>')}</div>
+  <div class="qf">${terms.length?`<div class="qr"><h3>الشروط والأحكام</h3><ol>${terms.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}${ib||ids?`<div class="qi">${ib?`<span>التحويل البنكي باسم</span>`:''}<b>${esc(nm)}</b>${ib?`<strong dir="ltr">${ib}</strong>`:''}${ids?`<span>${ids}</span>`:''}</div>`:''}</div></div>`;
+  /* الخط يُحمّل قبل الطباعة، وإلا تطلع بخط بديل */
+  const go=()=>window.print();document.fonts&&document.fonts.load?Promise.race([Promise.all([400,700].map(w=>document.fonts.load(w+' 14px Almarai','عرض 1'))),new Promise(r=>setTimeout(r,2500))]).then(go,go):go()}
 
 /* ===== الأحداث ===== */
 const closePops=()=>{$('gsRes').innerHTML='';$('bellPop').innerHTML=''};
@@ -665,8 +678,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   else if(f==='fTier'){const old=tiers(),nt=old.map((t,i)=>{const o={name:$('tg'+i+'name').value.trim()||t.name};['main','sheer','single','alone','two','wv'].forEach(k=>o[k]=Math.max(0,+$('tg'+i+k).value||0));return o});
     for(let i=1;i<nt.length;i++)if(nt[i].main<=nt[i-1].main||nt[i].sheer<=nt[i-1].sheer)return toast('حدود الشراء لازم تتصاعد من فئة للي بعدها.',true);
     run(async()=>{ok(await T('settings').update({tiers:nt}).eq('id',1));CFG.tiers=nt;for(const fb of FABRICS){const nw=tierOf(fb.kind,COSTS[fb.id]);if(!fb.lock&&nw!==fb.tier)ok(await T('fabrics').update({tier:nw}).eq('id',fb.id))}}).then(k=>k&&toast('تم حفظ الفئات وإعادة تصنيف الأقمشة.'))}
-  else if(f==='fCfg'){const pc=(id,mx)=>Math.min(mx||100,Math.max(0,+$(id).value||0));
-    run(async()=>ok(await T('settings').update({company_name:$('gName').value.trim()||'Secret',fabric_share:pc('gShare'),rep_discount_limit:pc('gDisc'),valid_days:Math.max(1,Math.round(+$('gValid').value||10)),deposit_pct:pc('gDep'),vat_rate:pc('gVat')/100,terms:$('gTerms').value.trim()}).eq('id',1))).then(k=>k&&toast('تم الحفظ.'))}
+  else if(f==='fCfg'){const ib=ibanClean($('gIban').value),vn=$('gVatNo').value.trim();if(ib&&!ibanOk(ib))return toast('رقم الآيبان فيه خطأ. راجعه رقم رقم.',true);if(vn&&!/^3\d{13}3$/.test(vn))return toast('الرقم الضريبي 15 رقم، يبدأ وينتهي بـ 3.',true);const pc=(id,mx)=>Math.min(mx||100,Math.max(0,+$(id).value||0));
+    run(async()=>ok(await T('settings').update({issuer_name:$('gIss').value.trim(),issuer_iban:ib,issuer_vat:vn,issuer_cr:$('gCr').value.trim(),company_name:$('gName').value.trim()||'Secret',fabric_share:pc('gShare'),rep_discount_limit:pc('gDisc'),valid_days:Math.max(1,Math.round(+$('gValid').value||10)),deposit_pct:pc('gDep'),vat_rate:pc('gVat')/100,terms:$('gTerms').value.trim()}).eq('id',1))).then(k=>k&&toast('تم الحفظ.'))}
   else if(f==='fAuth'){const E=$('aErr'),M=$('aMsg');E.textContent='';M.textContent='';
     const up=document.body.dataset.auth==='up',email=$('aEmail').value.trim(),password=$('aPass').value,full_name=$('aName').value.trim();
     if(up&&!full_name)return E.textContent='اكتب اسمك.';if(!email||!password)return E.textContent='اكتب البريد وكلمة المرور.';
